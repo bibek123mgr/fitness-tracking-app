@@ -1,0 +1,49 @@
+services:
+  fitness-tracking-app-frontend:
+    build:
+      context: ./fitness-tracking-app-frontend
+    image: fitness-tracking-app-frontend
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_URL=http://localhost:4000
+    depends_on:
+      - fitness-tracking-app-frontend
+
+  fitness-tracking-app-backend:
+    build:
+      context: ./fitness-tracking-app-backend
+    image: fitness-tracking-app-backend
+    ports:
+      - "4000:4000"
+    environment:
+      - MONGODB_URI=mongodb://root:root@mongo:27017/fitness-tracker?authSource=admin
+      - PORT=4000
+      - JWT_SECRET=bnikwbd23678gxg82g3lmsl2nln3e3
+    depends_on:
+      - mongo
+
+  mongo:
+    image: mongo
+    ports:
+      - "27017:27017"
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=root
+      - MONGO_INITDB_ROOT_PASSWORD=root
+    volumes:
+      - mongo_data:/data/db
+
+  mongo-express:
+    image: mongo-express
+    ports:
+      - "8081:8081"
+    environment:
+      - ME_CONFIG_MONGODB_URL=mongodb://root:root@mongo:27017/
+      - ME_CONFIG_BASICAUTH_USERNAME=root
+      - ME_CONFIG_BASICAUTH_PASSWORD=root
+      - ME_CONFIG_BASICAUTH=true
+    depends_on:
+      - mongo
+
+volumes:
+  mongo_data:
